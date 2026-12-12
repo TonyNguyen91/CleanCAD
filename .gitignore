@@ -15,3 +15,6 @@ desktop.ini
 # File CAD mẫu dùng để test (không đẩy lên repo)
 samples/private/
 *.tmp
+
+# Bản Windows: thư mục tạm khi build
+desktop/web/

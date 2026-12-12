@@ -1,5 +1,26 @@
 # Progress — CleanCAD
 
+## Phiên 2026-12-12 21:50 — v0.5.0
+### ✅ Đã làm
+- Bản Windows `dist/CleanCAD.exe` (Feature 6): nhúng app web, mở cửa sổ Edge riêng, tự tắt khi đóng cửa sổ
+- Link tải exe ở footer bản web (chỉ hiện trên https)
+- Kiểm tra server nội bộ trên Linux: chặn Host lạ, chặn đọc file ngoài, mở lần 2 không lỗi, luồng ZIP/thư mục chạy qua 127.0.0.1
+
+### 🔄 Đang dở
+- (không)
+
+### 🐞 Lỗi còn tồn
+- Chưa chạy thử exe trên Windows thật
+- GitHub Pages chưa bật (người dùng cần tự bật)
+
+### ➡️ Bước tiếp theo
+1. Anh chạy thử CleanCAD.exe trên Win 10/11, báo lỗi nếu có
+2. Thử batch file CAD thật
+3. Feature 4, 5
+
+### 📝 Ghi chú cho phiên sau
+- Mỗi lần sửa app web phải chạy lại `bash desktop/build.sh` để exe cập nhật
+
 ## Phiên 2026-12-12 19:50 — v0.4.0
 ### ✅ Đã làm
 - MVP đủ Feature 1–3: nạp nhiều file, quét metadata 6 định dạng, làm sạch + xuất ZIP / ghi thư mục

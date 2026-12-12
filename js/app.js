@@ -2,7 +2,7 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.4.0';
+  const APP_VERSION = '0.5.0';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);
@@ -413,6 +413,15 @@
     window.addEventListener('beforeunload', (e) => {
       if (state.busy) { e.preventDefault(); e.returnValue = t('leaveWarn'); return e.returnValue; }
     });
+
+    // Bản exe (phục vụ nội bộ 127.0.0.1): báo cho CleanCAD.exe biết cửa sổ còn mở
+    if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
+      const ping = () => { const img = new Image(); img.src = '/__alive?' + Date.now(); };
+      ping();
+      setInterval(ping, 5000);
+    }
+    // Bản web online: hiện link tải bản Windows
+    $('#exeLink').hidden = location.protocol !== 'https:';
 
     renderAll();
   }

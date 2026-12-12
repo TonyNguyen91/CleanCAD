@@ -46,6 +46,7 @@
       conflictAll: 'Áp dụng cho tất cả file trùng tên',
       leaveWarn: 'CleanCAD đang xử lý file. Rời trang sẽ huỷ quá trình.',
       footerPrivacy: 'Không kết nối mạng · Không lưu file',
+      downloadExe: 'Tải bản Windows (.exe)',
       // field labels
       'f.filename': 'Tên file gốc', 'f.timestamp': 'Thời gian tạo', 'f.author': 'Tác giả', 'f.org': 'Tổ chức',
       'f.preprocessor': 'Bộ xuất (preprocessor)', 'f.software': 'Phần mềm', 'f.authorization': 'Người duyệt',
@@ -113,6 +114,7 @@
       conflictAll: 'Apply to all name conflicts',
       leaveWarn: 'CleanCAD is still processing. Leaving will cancel it.',
       footerPrivacy: 'No network access · Nothing stored',
+      downloadExe: 'Download Windows app (.exe)',
       'f.filename': 'Original file name', 'f.timestamp': 'Created', 'f.author': 'Author', 'f.org': 'Organization',
       'f.preprocessor': 'Preprocessor', 'f.software': 'Software', 'f.authorization': 'Authorization',
       'f.description': 'Description', 'f.comment': 'Comment', 'f.person': 'Person (PERSON)',

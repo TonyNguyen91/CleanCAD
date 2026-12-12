@@ -12,7 +12,7 @@
 - **Solution:** Kéo thả nhiều file vào trình duyệt → app liệt kê metadata tìm được → bấm một nút để xoá trắng → xuất ZIP hoặc ghi thẳng vào thư mục. Phần hình học giữ nguyên từng byte. Chạy offline 100%.
 - **Định dạng:** STEP (.step, .stp), Parasolid text (.x_t, .xmt_txt), STL (ASCII + nhị phân), OBJ, IGES (.igs, .iges)
 - **Ngoài phạm vi:** làm sạch hình học; X_B (Parasolid nhị phân); file gốc CATPart/prt/sldprt…
-- **Platform:** Web (trình duyệt máy tính, ưu tiên Chrome)
+- **Platform:** Web (trình duyệt máy tính, ưu tiên Chrome) + file `CleanCAD.exe` chạy trực tiếp trên Windows 10/11
 
 ---
 
@@ -65,6 +65,18 @@
 - ✅ Báo cáo cuối: X thành công, Y lỗi, Z bỏ qua
 - ❌ Tự kiểm tra lại file xuất (đã thống nhất không cần)
 
+#### Feature 6: Bản Windows `CleanCAD.exe`
+**Story:** Là kỹ sư, tôi muốn bấm đúp một file `.exe` là dùng được CleanCAD, không cần mở trình duyệt hay vào link.
+
+**Done khi:**
+- ✅ Một file exe duy nhất, không cài đặt, không cần quyền admin, chạy trên Windows 10/11
+- ✅ Nhúng toàn bộ app web; mở thành cửa sổ riêng bằng Edge (có sẵn trên Windows), không thanh địa chỉ
+- ✅ Chỉ phục vụ nội bộ trên 127.0.0.1, không kết nối ra ngoài; đóng cửa sổ là tắt hẳn
+- ✅ Bấm đúp lần nữa khi đang chạy → mở thêm cửa sổ, không lỗi
+- ✅ Không có Edge → thử Chrome → mở trình duyệt mặc định
+- ✅ Bản web (GitHub Pages) có link tải `CleanCAD.exe`
+- ❌ Chữ ký số (cần chứng thư trả phí); icon riêng cho exe (để sau)
+
 ### 🔵 SHOULD
 
 #### Feature 4: Tuỳ chọn từng trường
@@ -100,6 +112,7 @@
 | Ghi ra thư mục | File System Access API | Ghi thẳng vào thư mục, Chrome/Edge |
 | Backend / DB / Auth | Không có | Offline, file không rời máy |
 | Hosting | GitHub Pages + chạy local bằng file `index.html` | Cả team dùng qua link |
+| Bản Windows | Go (biên dịch chéo, không CGO) nhúng app web + mở Edge `--app` | 1 file ~7 MB, không cần cài, sửa web là exe cập nhật theo |
 
 Không dùng ES module (`type="module"` bị chặn khi mở bằng `file://`) → dùng script thường, chung namespace `CC`.
 
@@ -142,6 +155,9 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | Trình duyệt không hỗ trợ ghi thư mục | Ẩn lựa chọn thư mục, chỉ cho ZIP |
 | Tên file chứa thông tin nhận dạng | Chỉ cảnh báo, giữ nguyên tên (đổi tên là NICE TO HAVE) |
 | Đóng tab khi đang xử lý | Trình duyệt hỏi xác nhận |
+| Exe: Windows SmartScreen cảnh báo (exe chưa ký số) | Hướng dẫn bấm More info → Run anyway; máy công ty có thể cần IT cho phép |
+| Exe: cổng 47613 bị chương trình khác chiếm | Tự chọn cổng ngẫu nhiên |
+| Exe: máy không có Edge | Dùng Chrome; không có thì mở trình duyệt mặc định |
 
 ---
 
@@ -176,3 +192,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | 2026-12-12 | v0.2.0 — Giao diện, nạp nhiều file, song ngữ VI/EN, thanh tiến trình | Claude |
 | 2026-12-12 | v0.3.0 — Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ | Claude |
 | 2026-12-12 | v0.4.0 — Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc | Claude |
+| 2026-12-12 | v0.5.0 — Bản Windows CleanCAD.exe: 1 file, không cài đặt, mở cửa sổ riêng bằng Edge | Claude |

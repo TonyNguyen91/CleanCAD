@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Repo: https://github.com/TonyNguyen91/CleanCAD (public, nhánh main)
 - Mục tiêu: xoá metadata nhận dạng trong file STEP/STP, X_T, STL, OBJ, IGES ngay trên trình duyệt
-- Phiên bản hiện tại: 0.4.0
+- Phiên bản hiện tại: 0.5.0
 
 ## Quyết định đã chốt
 - [2026-12-12] Mặc định xoá trắng; trường bắt buộc có giá trị thì dùng giá trị tối thiểu (IGES `1H `, OBJ `o object_N` / `g group_N`) — để file vẫn hợp lệ
@@ -16,6 +16,8 @@
 - [2026-12-12] CSP chỉ khoá mạng (`connect-src 'none'`), không khoá `script-src 'self'` vì có thể chặn script khi mở bằng `file://`
 - [2026-12-12] Bật GitHub Pages
 - [2026-12-12] STEP: quét toàn file (PERSON/ORGANIZATION/ADDRESS/ngày giờ/múi giờ nằm trong DATA); tên PRODUCT chưa làm (NICE TO HAVE)
+- [2026-12-12] Bản Windows: launcher Go nhúng app web, server 127.0.0.1:47613 (bận → cổng ngẫu nhiên), mở Edge `--app` với profile riêng %LOCALAPPDATA%\CleanCAD\Browser; tự tắt khi trang ngừng gửi /__alive (ping bằng <img> vì CSP chặn fetch) — chọn Go vì biên dịch chéo ra 1 exe ~6 MB, không CGO
+- [2026-12-12] exe chưa ký số → SmartScreen cảnh báo; chưa có icon riêng (không cài được công cụ tạo resource)
 - [2026-12-12] OBJ: tên đã có dạng object_N/group_N coi là sạch
 
 ## Quy ước & sở thích
@@ -35,6 +37,8 @@
 - `js/zip.js` — ZIP store tự viết, thời gian 2000-01-01, giới hạn 4 GB (`CC.zip`)
 - `js/output.js` — tải về / ghi thư mục, hỏi khi trùng tên, nhận diện file gốc bằng size+lastModified (`CC.output`)
 - `js/app.js` — giao diện, hàng đợi quét, xuất; `APP_VERSION`
+- `desktop/` — launcher Go (`main.go`, `msgbox_*.go`), `build.sh` copy app web vào `desktop/web/` rồi build `dist/CleanCAD.exe`
+- `dist/CleanCAD.exe` — bản Windows đã build (commit vào repo để tải qua GitHub Pages)
 - `PRD.md`, `memory.md`, `Progress.md`, `CHANGELOG.md`, `VERSION`
 
 ## Lỗi đã gặp & cách sửa

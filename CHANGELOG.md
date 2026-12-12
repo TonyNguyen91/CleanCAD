@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.0] — 2026-12-12
+- Bản Windows CleanCAD.exe: 1 file, không cài đặt, mở cửa sổ riêng bằng Edge
+- Link tải exe trên bản web
+
 ## [0.4.0] — 2026-12-12
 - Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc
 - STEP: làm sạch thêm múi giờ
