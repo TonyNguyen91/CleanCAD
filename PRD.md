@@ -1,0 +1,175 @@
+# PRD — CleanCAD
+
+> Mô tả ngắn: App chạy trên trình duyệt, xoá thông tin nhận dạng (người tạo, công ty, phần mềm, đường dẫn, thời gian) trong file CAD/3D trước khi gửi ra ngoài. File không rời khỏi máy.
+
+---
+
+## ① Overview
+
+- **App name:** CleanCAD
+- **Tagline:** Xoá thông tin nhận dạng trong file CAD/3D trước khi gửi ra ngoài.
+- **Problem:** File gửi cho nhà cung cấp/khách hàng mang theo tên người vẽ, tên công ty, tên + phiên bản phần mềm, đường dẫn thư mục trên máy, tên file gốc, mốc thời gian, ghi chú. Hiện phải sửa tay bằng trình soạn thảo văn bản — chậm, dễ sót, dễ làm hỏng file.
+- **Solution:** Kéo thả nhiều file vào trình duyệt → app liệt kê metadata tìm được → bấm một nút để xoá trắng → xuất ZIP hoặc ghi thẳng vào thư mục. Phần hình học giữ nguyên từng byte. Chạy offline 100%.
+- **Định dạng:** STEP (.step, .stp), Parasolid text (.x_t, .xmt_txt), STL (ASCII + nhị phân), OBJ, IGES (.igs, .iges)
+- **Ngoài phạm vi:** làm sạch hình học; X_B (Parasolid nhị phân); file gốc CATPart/prt/sldprt…
+- **Platform:** Web (trình duyệt máy tính, ưu tiên Chrome)
+
+---
+
+## ② Target User
+
+**Persona chính:**
+- Kỹ sư thiết kế / kỹ thuật viên thường gửi file CAD/3D cho nhà cung cấp, xưởng gia công, khách hàng.
+- Hằng ngày: xuất file từ phần mềm CAD rồi gửi ra ngoài, thường nhiều file một lúc (5–7 file, tối đa ~30).
+- Nỗi đau: sửa metadata bằng tay mất thời gian, dễ sót, có thể làm hỏng file.
+- Tool hiện tại: sửa tay bằng trình soạn thảo văn bản.
+- Quy định công ty bắt buộc: không có.
+
+---
+
+## ③ Features & User Stories
+
+### 🟢 MUST (MVP)
+
+#### Feature 1: Nạp nhiều file
+**Story:** Là kỹ sư, tôi muốn kéo thả hoặc chọn nhiều file (lẫn định dạng) một lúc, để xử lý cả batch trong một lần.
+
+**Done khi:**
+- ✅ Kéo thả hoặc bấm chọn nhiều file; nạp thêm file được nhiều lần
+- ✅ Tự nhận định dạng theo đuôi file, kiểm tra nội dung (STL tự phân biệt ASCII/nhị phân)
+- ✅ Bảng danh sách: tên, định dạng, dung lượng, trạng thái; xoá từng file / xoá hết
+- ✅ Giao diện song ngữ Việt/Anh, nhớ lựa chọn
+- ❌ Nạp cả thư mục con
+
+#### Feature 2: Quét và hiển thị metadata
+**Story:** Là kỹ sư, tôi muốn thấy trong file đang chứa thông tin gì, để biết cái gì sẽ bị xoá.
+
+**Done khi:**
+- ✅ STEP: FILE_NAME (tên file, thời gian, tác giả, tổ chức, preprocessor, phần mềm, người duyệt), FILE_DESCRIPTION, chú thích `/* */`; trong DATA: PERSON, ORGANIZATION, ADDRESS, CALENDAR_DATE, ORDINAL_DATE, LOCAL_TIME
+- ✅ IGES: Start section; Global section (product ID gửi/nhận, tên file, native system, preprocessor, ngày tạo, ngày sửa, tác giả, tổ chức)
+- ✅ X_T: header PART1 (MC, MC_MODEL, MC_ID, OS, OS_RELEASE, FRU, APPL, SITE, USER, KEY, FILE, DATE)
+- ✅ STL: header 80 byte (nhị phân) / tên sau `solid`, `endsolid` (ASCII)
+- ✅ OBJ: dòng chú thích `#`, tên object `o`, tên group `g`; `mtllib` chỉ hiển thị (giữ nguyên để không mất liên kết vật liệu)
+- ✅ Mỗi file hiện số trường tìm thấy, bấm để xem chi tiết; file không có metadata → "đã sạch"
+- ❌ Tên part/product trong STEP (để NICE TO HAVE)
+
+#### Feature 3: Làm sạch hàng loạt và xuất
+**Story:** Là kỹ sư, tôi muốn bấm một nút để làm sạch tất cả và lấy file ra, để gửi đi ngay.
+
+**Done khi:**
+- ✅ Mặc định **xoá trắng** mọi trường nhận dạng; trường mà định dạng bắt buộc phải có giá trị thì dùng giá trị trung tính tối thiểu (IGES: `1H ` một dấu cách; OBJ: `o object_N`, `g group_N`)
+- ✅ Mọi mốc thời gian đưa về **2000-01-01 00:00:00** theo đúng định dạng ngày của từng loại file (kể cả thời gian trong file ZIP)
+- ✅ Phần hình học giữ nguyên từng byte; không bao giờ ghi đè file gốc
+- ✅ Xuất 1: tải về **ZIP** (tự viết, không thư viện)
+- ✅ Xuất 2: **chọn thư mục output** (Chrome/Edge). Trùng tên → hỏi: Ghi đè / Thêm hậu tố `_clean` / Bỏ qua, có ô "áp dụng cho tất cả". Nếu file trùng tên chính là file gốc → không cho ghi đè
+- ✅ Báo cáo cuối: X thành công, Y lỗi, Z bỏ qua
+- ❌ Tự kiểm tra lại file xuất (đã thống nhất không cần)
+
+### 🔵 SHOULD
+
+#### Feature 4: Tuỳ chọn từng trường
+**Story:** Là kỹ sư, tôi muốn chọn trường nào giữ/xoá và tự nhập giá trị thay thế, để linh hoạt theo từng khách hàng.
+
+**Done khi:**
+- ✅ Tick chọn từng trường, nhập giá trị thay thế
+- ❌ Lưu preset (để NICE TO HAVE)
+
+#### Feature 5: Xem trước / sau
+**Story:** Là kỹ sư, tôi muốn so sánh giá trị trước và sau khi làm sạch, để yên tâm trước khi gửi.
+
+**Done khi:**
+- ✅ Bảng trước/sau cho từng file, báo cáo các trường đã đổi
+- ❌ Xem hình 3D
+
+### 🟠 NICE TO HAVE
+
+- [ ] Đổi tên part/product bên trong STEP (mã dự án trong tên part)
+- [ ] Lưu cấu hình làm sạch (preset)
+- [ ] Đổi tên file khi xuất (hậu tố `_clean`…)
+- [ ] Hỗ trợ X_B (Parasolid nhị phân)
+
+---
+
+## ④ Tech Stack
+
+| Layer | Tech | Lý do chọn |
+|---|---|---|
+| Frontend | HTML + CSS + JavaScript thuần, song ngữ VI/EN | Mở `index.html` là chạy, không build |
+| Xử lý file | JS tự viết, đọc theo từng đoạn (chunk) và ghép lại bằng `Blob.slice` | Chỉ thay đúng đoạn metadata, phần còn lại không copy, file 300 MB vẫn nhẹ RAM |
+| ZIP | Tự viết (store, không nén, CRC32) | Không cần thư viện |
+| Ghi ra thư mục | File System Access API | Ghi thẳng vào thư mục, Chrome/Edge |
+| Backend / DB / Auth | Không có | Offline, file không rời máy |
+| Hosting | GitHub Pages + chạy local bằng file `index.html` | Cả team dùng qua link |
+
+Không dùng ES module (`type="module"` bị chặn khi mở bằng `file://`) → dùng script thường, chung namespace `CC`.
+
+---
+
+## ⑤ Integration Points
+
+Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ liệu đi đâu.
+
+---
+
+## ⑥ Non-Functional Requirements
+
+- **Performance:** file thường 50–70 MB, lớn nhất ~300 MB; batch thường 5–7 file, tối đa ~30 file.
+  - IGES, X_T, STL nhị phân: chỉ đọc/sửa đoạn đầu (+ cuối với IGES) → gần như tức thì.
+  - STEP, OBJ, STL ASCII: phải quét hết file vì thông tin có thể nằm rải rác (PERSON/ORGANIZATION trong DATA, chú thích `#`…) → mục tiêu ≤ 10 s cho file 300 MB.
+- **Tiến trình (bắt buộc):** luôn hiển thị rõ app đang làm gì — thanh tiến trình tổng + thanh tiến trình từng file, % và tên file đang xử lý, bước hiện tại (đang quét / đang làm sạch / đang nén / đang ghi), thời gian đã chạy. Giao diện không bị treo (xử lý theo chunk, nhường luồng giữa các chunk).
+- **Security:** không kết nối mạng (CSP `connect-src 'none'`), không CDN, không analytics.
+- **Toàn vẹn file:** phần hình học giữ nguyên từng byte; không ghi đè file gốc.
+- **Responsive:** desktop (≥ 1280 px).
+- **Concurrency / Uptime:** không áp dụng (chạy riêng trên máy từng người; link Pages do GitHub đảm bảo).
+
+---
+
+## ⑦ Edge Cases & Error States
+
+| Tình huống | Hành vi mong muốn |
+|---|---|
+| File không thuộc định dạng hỗ trợ | Đánh dấu "không hỗ trợ", bỏ qua; file khác vẫn chạy |
+| Đuôi đúng nhưng nội dung sai / hỏng | Báo lỗi riêng file đó, không xuất |
+| STL không rõ ASCII hay nhị phân | Tự nhận theo nội dung (kích thước = 84 + 50×số tam giác → nhị phân) |
+| File không có metadata | Báo "đã sạch", vẫn cho xuất |
+| File quá lớn so với RAM | Báo lỗi rõ ràng, gợi ý xử lý ít file hơn |
+| Huỷ chọn thư mục / Chrome từ chối quyền ghi | Báo lỗi, gợi ý tải ZIP |
+| Thư mục output trùng tên file | Hỏi: Ghi đè / `_clean` / Bỏ qua (+ áp dụng cho tất cả) |
+| File trùng tên chính là file gốc | Không cho ghi đè, chỉ `_clean` hoặc bỏ qua |
+| Hai file cùng tên trong một batch | Trong ZIP tự đổi thành `ten_2.ext` |
+| Tổng dung lượng ZIP > 4 GB | Báo lỗi, gợi ý dùng chế độ ghi ra thư mục |
+| Batch có file lỗi | File tốt vẫn xuất; báo cáo tổng X thành công / Y lỗi |
+| Trình duyệt không hỗ trợ ghi thư mục | Ẩn lựa chọn thư mục, chỉ cho ZIP |
+| Tên file chứa thông tin nhận dạng | Chỉ cảnh báo, giữ nguyên tên (đổi tên là NICE TO HAVE) |
+| Đóng tab khi đang xử lý | Trình duyệt hỏi xác nhận |
+
+---
+
+## ⑧ Success Metrics
+
+- **Tuần 1:** làm sạch được batch 5–7 file thật đủ 6 định dạng, mở lại trong CAD vẫn ổn, không còn tên người / tên phần mềm.
+- **Tháng 1:** cả team dùng CleanCAD qua link GitHub Pages thay cho sửa tay.
+- **Tháng 3:** không còn lần gửi file nào bị lộ thông tin; thời gian làm sạch một batch < 30 giây (thời gian sửa tay hiện tại: TBD).
+
+---
+
+## ⑨ Constraints & Assumptions
+
+**Giới hạn:**
+- Budget: 0 (không dùng dịch vụ trả phí)
+- Timeline: TBD — đề xuất MVP (Feature 1–3) trong 1 phiên, SHOULD ở các phiên sau
+- Team size: 1 người dùng/duyệt + Claude viết code
+- Tech constraints: chỉ chạy trong trình duyệt, ưu tiên Chrome; không thư viện ngoài; ZIP tối đa 4 GB
+
+**Assumptions (giả định):**
+- File được xuất đúng chuẩn bởi phần mềm CAD (STEP ISO 10303-21 dạng text, IGES dạng ASCII fixed 80 cột, X_T dạng text).
+- Trường bị xoá trắng không làm phần mềm CAD từ chối mở file (cần kiểm chứng ở Tuần 1 với file thật).
+- Tên part/product trong STEP chưa được làm sạch ở MVP.
+
+---
+
+## Changelog
+
+| Ngày | Thay đổi | Người cập nhật |
+|---|---|---|
+| 2026-12-12 | v1 — draft đầu tiên (v0.1.0) | Tung + Claude |
