@@ -174,3 +174,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 |---|---|---|
 | 2026-12-12 | v1 — draft đầu tiên (v0.1.0) | Tung + Claude |
 | 2026-12-12 | v0.2.0 — Giao diện, nạp nhiều file, song ngữ VI/EN, thanh tiến trình | Claude |
+| 2026-12-12 | v0.3.0 — Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ | Claude |

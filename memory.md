@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Repo: https://github.com/TonyNguyen91/CleanCAD (public, nhánh main)
 - Mục tiêu: xoá metadata nhận dạng trong file STEP/STP, X_T, STL, OBJ, IGES ngay trên trình duyệt
-- Phiên bản hiện tại: 0.2.0
+- Phiên bản hiện tại: 0.3.0
 
 ## Quyết định đã chốt
 - [2026-12-12] Mặc định xoá trắng; trường bắt buộc có giá trị thì dùng giá trị tối thiểu (IGES `1H `, OBJ `o object_N` / `g group_N`) — để file vẫn hợp lệ
@@ -15,6 +15,8 @@
 - [2026-12-12] Sửa file bằng danh sách edit {start,end,data} + ghép `Blob.slice` — không copy phần hình học, nhẹ RAM với file 300 MB
 - [2026-12-12] CSP chỉ khoá mạng (`connect-src 'none'`), không khoá `script-src 'self'` vì có thể chặn script khi mở bằng `file://`
 - [2026-12-12] Bật GitHub Pages
+- [2026-12-12] STEP: quét toàn file (PERSON/ORGANIZATION/ADDRESS/ngày giờ/múi giờ nằm trong DATA); tên PRODUCT chưa làm (NICE TO HAVE)
+- [2026-12-12] OBJ: tên đã có dạng object_N/group_N coi là sạch
 
 ## Quy ước & sở thích
 - Giao diện song ngữ VI/EN, mặc định VI, nhớ lựa chọn
@@ -28,6 +30,8 @@
 - `js/i18n.js` — từ điển VI/EN (`CC.i18n`)
 - `js/util.js` — đọc byte theo chunk, `applyEdits`, CRC32 (`CC.util`)
 - `js/formats/registry.js` — danh sách định dạng; mỗi file trong `js/formats/` gắn `scan()`
+- `js/formats/step.js|iges.js|xt.js|stl.js|obj.js` — bộ quét + tạo edit từng định dạng
+- `tests/run.js` — kiểm thử Node (`node tests/run.js [--perf] [-v]`), kể cả chunk 1–64 byte
 - `js/app.js` — giao diện, hàng đợi quét, xuất; `APP_VERSION`
 - `PRD.md`, `memory.md`, `Progress.md`, `CHANGELOG.md`, `VERSION`
 

@@ -76,6 +76,60 @@
     return i < 0 ? '' : name.slice(i + 1).toLowerCase();
   };
 
+  /* Quét file theo dòng (STL ASCII, OBJ). Chỉ dòng mà want(c0,c1,c2,c3) — 4 ký tự đầu sau khoảng trắng —
+     trả về true mới được giải mã và gửi cho onLine(text, lineStart, contentEnd, lineEnd). */
+  U.scanLines = async function (file, want, onLine, onProgress) {
+    const size = file.size;
+    const CAP = 64 * 1024;
+    let p0 = 0, p1 = 0, p2 = 0, p3 = 0, pn = 0;
+    let lineStart = 0, carry = null, overflow = false;
+    const emit = async (buf, off, contentEnd, lineEnd) => {
+      let bytes;
+      if (overflow) bytes = await U.readBytes(file, lineStart, contentEnd);
+      else if (carry) {
+        const tail = buf ? buf.subarray(0, Math.max(0, contentEnd - off)) : new Uint8Array(0);
+        bytes = new Uint8Array(carry.length + tail.length); bytes.set(carry); bytes.set(tail, carry.length);
+        bytes = bytes.subarray(0, contentEnd - lineStart);
+      } else bytes = buf.subarray(lineStart - off, contentEnd - off);
+      onLine(U.latin1(bytes), lineStart, contentEnd, lineEnd);
+    };
+    for (let off = 0; off < size; off += U.CHUNK) {
+      const buf = await U.readBytes(file, off, Math.min(size, off + U.CHUNK));
+      const n = buf.length;
+      for (let i = 0; i < n; i++) {
+        const c = buf[i];
+        if (c === 10) {
+          if (pn > 0 && want(p0, p1, p2, p3)) {
+            const abs = off + i;
+            const before = i > 0 ? buf[i - 1] : (carry && carry.length ? carry[carry.length - 1] : 0);
+            await emit(buf, off, abs > lineStart && before === 13 ? abs - 1 : abs, abs + 1);
+          }
+          pn = 0; p0 = p1 = p2 = p3 = 0; carry = null; overflow = false; lineStart = off + i + 1;
+          continue;
+        }
+        if (pn < 4) {
+          if (pn === 0) { if (c === 32 || c === 9 || c === 13) continue; p0 = c; }
+          else if (pn === 1) p1 = c; else if (pn === 2) p2 = c; else p3 = c;
+          pn++;
+        }
+      }
+      // dòng đang dở sang chunk sau: giữ lại phần đã đọc
+      if (lineStart < off + n) {
+        const part = buf.subarray(Math.max(0, lineStart - off));
+        if (overflow || (carry ? carry.length : 0) + part.length > CAP) { overflow = true; carry = null; }
+        else if (carry) { const m = new Uint8Array(carry.length + part.length); m.set(carry); m.set(part, carry.length); carry = m; }
+        else carry = part.slice();
+      }
+      if (onProgress) onProgress(Math.min(1, (off + n) / size));
+      await U.yieldUI();
+    }
+    if (lineStart < size && pn > 0 && want(p0, p1, p2, p3)) {
+      let end = size;
+      if (carry && carry.length && carry[carry.length - 1] === 13) end--;
+      await emit(null, size, end, size);
+    }
+  };
+
   // CRC32 cho ZIP
   const CRC_TABLE = (function () {
     const t = new Uint32Array(256);

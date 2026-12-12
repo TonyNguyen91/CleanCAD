@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.0] — 2026-12-12
+- Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ
+- Bộ kiểm thử Node tests/run.js
+
 ## [0.2.0] — 2026-12-12
 - Giao diện, nạp nhiều file, song ngữ VI/EN, thanh tiến trình
 

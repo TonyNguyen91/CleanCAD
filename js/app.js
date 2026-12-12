@@ -2,7 +2,7 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.2.0';
+  const APP_VERSION = '0.3.0';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);
@@ -79,7 +79,7 @@
           it.scanned = true;
           it.status = countFields(it) ? 'found' : 'clean';
         } catch (e) {
-          console.error(e);
+          if (!(e instanceof U.CCError)) console.error(e);
           it.status = 'error';
           it.error = errText(e);
         }
