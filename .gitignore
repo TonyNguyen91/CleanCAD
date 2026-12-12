@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Bí mật
+.env
+*.key
+
+# File CAD mẫu dùng để test (không đẩy lên repo)
+samples/private/
+*.tmp
