@@ -38,6 +38,7 @@
 - `PRD.md`, `memory.md`, `Progress.md`, `CHANGELOG.md`, `VERSION`
 
 ## Lỗi đã gặp & cách sửa
+- [2026-12-12] Môi trường cloud chặn API bật GitHub Pages (403) — người dùng tự bật: Settings → Pages → Deploy from branch → main / (root)
 - [2026-12-12] Môi trường cloud của Claude bị proxy chặn push tag (HTTP 403) — commit vẫn push được; tag giữ ở clone, người dùng tự `git push --tags` hoặc tạo release trên GitHub
 
 ## Không làm
