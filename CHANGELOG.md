@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.0] — 2026-12-12
+- Nút Thư mục đầu ra + hộp Cài đặt (thư mục mặc định, kiểu xuất mặc định)
+- Exe: ZIP lưu thẳng vào thư mục đầu ra, nút Mở thư mục sau khi xuất
+
 ## [0.5.0] — 2026-12-12
 - Bản Windows CleanCAD.exe: 1 file, không cài đặt, mở cửa sổ riêng bằng Edge
 - Link tải exe trên bản web

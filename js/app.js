@@ -2,7 +2,7 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.5.0';
+  const APP_VERSION = '0.6.0';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);
@@ -263,6 +263,56 @@
     $('#folderNote').hidden = folderOK || !CC.output;
     if (!folderOK && folderRadio.checked) document.querySelector('input[name="out"][value="zip"]').checked = true;
     document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('active', b.dataset.lang === CC.i18n.lang));
+
+    const S = CC.settings;
+    $('#outZipLabel').textContent = S.exe ? t('outZipExe') : t('outZip');
+    $('#outFolderLabel').textContent = S.folderLabel ? t('outFolderTo', { dir: S.folderLabel }) : t('outFolderAsk');
+    const ob = $('#btnOutDir');
+    ob.hidden = !S.canPick;
+    ob.disabled = state.busy;
+    ob.title = S.exe ? t('outDirTipExe', { dir: S.folderLabel }) : (S.folderLabel ? t('outDirTipWebSet', { dir: S.folderLabel }) : t('outDirTipWeb'));
+    $('#btnSettings').disabled = state.busy;
+  }
+
+  // ---------- Cài đặt ----------
+  function renderSettings() {
+    const S = CC.settings;
+    $('#setFolderLabel').textContent = S.folderLabel ? S.folderLabel + (S.exe && S.isDefault ? t('setDefaultTag') : '') : t('setFolderNone');
+    $('#setReset').textContent = S.exe ? t('setResetExe') : t('setResetWeb');
+    $('#setReset').hidden = S.exe ? S.isDefault : !S.folderLabel;
+    $('#setPick').hidden = !S.canPick;
+    $('#setPathRow').hidden = !S.exe;
+    $('#setPath').placeholder = t('setPathPh');
+    $('#setFolderNote').textContent = S.exe ? t('setNoteExe') : t('setNoteWeb');
+    $('#setModeZip').textContent = S.exe ? t('setModeZipExe') : t('setModeZipWeb');
+    const fr = document.querySelector('input[name="defMode"][value="folder"]');
+    fr.disabled = !S.canPick;
+    document.querySelector('input[name="defMode"][value="' + (S.canPick ? S.outMode : 'zip') + '"]').checked = true;
+  }
+
+  async function settingsAction(fn) {
+    $('#setErr').hidden = true;
+    try { await fn(); } catch (e) {
+      $('#setErr').textContent = errText(e);
+      $('#setErr').hidden = false;
+    }
+    renderSettings();
+    renderControls();
+  }
+
+  function setExportRadio(mode) {
+    const r = document.querySelector('input[name="out"][value="' + mode + '"]');
+    if (r && !r.disabled) r.checked = true;
+  }
+
+  async function onOutDirButton() {
+    const S = CC.settings;
+    try {
+      if (S.exe) await S.openFolder();
+      else { await S.pickFolder(); renderControls(); }
+    } catch (e) {
+      showResult({ fatal: errText(e) });
+    }
   }
 
   function removeItem(it) {
@@ -278,6 +328,7 @@
     card.classList.toggle('has-error', res.err > 0 || !!res.fatal);
     $('#resultLine').textContent = res.fatal ? '' : t('resultLine', { ok: res.ok, err: res.err, skip: res.skip });
     $('#resultMsg').textContent = res.fatal || res.msg || '';
+    $('#btnResultOpen').hidden = !res.openable;
     $('#resultErrors').replaceChildren(...(res.errors || []).map((e) => el('li', { text: e })));
     card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -312,20 +363,26 @@
           showProgress(t('progZip', { i, n }), overall, t('fileProgress', { name, p: Math.round(fileFrac * 100) }));
         });
         showProgress(t('progFinish'), 1, '');
-        const zipName = 'CleanCAD_' + stamp() + '.zip';
-        CC.output.download(zipBlob, zipName);
+        let zipName = 'CleanCAD_' + stamp() + '.zip';
+        if (CC.settings.exe) {
+          const dir = CC.settings.exeDir();
+          const r = await CC.output.writeToFolder(dir, [{ name: zipName, blob: zipBlob, src: null }], async () => ({ action: 'suffix', all: true }),
+            (i, n, name, fileFrac, overall) => showProgress(t('progWrite', { i, n }), overall, t('fileProgress', { name, p: Math.round(fileFrac * 100) })));
+          if (r[0].status !== 'done') throw r[0].error;
+          zipName = r[0].name;
+          res.msg = t('resultSaved', { name: zipName, dir: CC.settings.folderLabel });
+          res.openable = true;
+        } else {
+          CC.output.download(zipBlob, zipName);
+          res.msg = t('resultZip', { name: zipName });
+        }
         outs.forEach((o) => { o.it.status = 'done'; o.it.error = ''; });
         res.ok = outs.length;
-        res.msg = t('resultZip', { name: zipName });
       } else {
         showProgress(t('progPickFolder'), 0, '');
-        let dir;
-        try {
-          dir = await CC.output.pickFolder();
-        } catch (e) {
-          if (e && e.name === 'AbortError') { res.cancelled = true; return; }
-          throw new U.CCError('err.folderDenied');
-        }
+        const dir = await CC.settings.getDir();
+        if (!dir) { res.cancelled = true; return; }
+        renderControls();
         const results = await CC.output.writeToFolder(dir, outs, askConflict, (i, n, name, fileFrac, overall) => {
           showProgress(t('progWrite', { i, n }), overall, t('fileProgress', { name, p: Math.round(fileFrac * 100) }));
         });
@@ -335,7 +392,8 @@
           else if (r.status === 'skipped') { res.skip++; it.status = 'skipped'; it.error = ''; }
           else { res.err++; it.status = 'writeFail'; it.error = errText(r.error); res.errors.push(it.file.name + ': ' + it.error); }
         });
-        res.msg = t('resultFolder', { name: dir.name });
+        res.msg = t('resultFolder', { name: dir.name || CC.settings.folderLabel });
+        res.openable = CC.settings.exe && res.ok > 0;
       }
     } catch (e) {
       console.error(e);
@@ -401,6 +459,22 @@
       addFiles(Array.from(e.dataTransfer.files || []));
     });
 
+    $('#btnOutDir').addEventListener('click', onOutDirButton);
+    $('#btnResultOpen').addEventListener('click', onOutDirButton);
+    $('#btnSettings').addEventListener('click', () => { renderSettings(); $('#setErr').hidden = true; $('#settingsDlg').showModal(); });
+    $('#setPick').addEventListener('click', () => settingsAction(() => CC.settings.pickFolder()));
+    $('#setReset').addEventListener('click', () => settingsAction(() => CC.settings.resetFolder()));
+    $('#setPathApply').addEventListener('click', () => settingsAction(async () => {
+      const v = $('#setPath').value.trim();
+      if (!v) return;
+      await CC.settings.setFolderPath(v);
+      $('#setPath').value = '';
+    }));
+    document.querySelectorAll('input[name="defMode"]').forEach((r) => r.addEventListener('change', () => settingsAction(async () => {
+      await CC.settings.setMode(r.value);
+      setExportRadio(CC.settings.outMode);
+    })));
+
     $('#btnClear').addEventListener('click', () => { if (!state.busy) { state.items = []; hideResult(); renderAll(); } });
     $('#btnClean').addEventListener('click', doExport);
 
@@ -424,6 +498,9 @@
     $('#exeLink').hidden = location.protocol !== 'https:';
 
     renderAll();
+    CC.settings.load()
+      .then(() => { setExportRadio(CC.settings.canPick ? CC.settings.outMode : 'zip'); renderControls(); })
+      .catch((e) => { console.error(e); renderControls(); });
   }
 
   CC.app = { APP_VERSION, state, addFiles };

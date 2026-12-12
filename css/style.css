@@ -165,3 +165,17 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 14
 footer .sep { margin: 0 6px; }
 footer a { color: var(--accent); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
+
+/* ---------- Top buttons & settings ---------- */
+.top-btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 11px; font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.top-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.top-btn.icon { font-size: 16px; padding: 3px 9px; }
+.small-btn { padding: 6px 12px; font-size: 13px; margin-top: 10px; }
+.settings h4 { font-size: 13px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.settings section { border-top: 1px solid var(--line); padding: 14px 0; }
+.settings section:first-of-type { border-top: 0; padding-top: 4px; }
+.settings .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.settings .opt { display: flex; margin: 6px 0; }
+.folder-box { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; background: #f4f6f8; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; word-break: break-all; }
+.settings input[type=text] { flex: 1; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid #c9d2da; border-radius: 7px; }
+#settingsDlg { width: min(560px, 94vw); }

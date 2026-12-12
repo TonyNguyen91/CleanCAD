@@ -19,6 +19,8 @@
       </div>
     </div>
     <div class="top-right">
+      <button type="button" id="btnOutDir" class="top-btn"><span aria-hidden="true">📂</span> <span data-i18n="outDirBtn"></span></button>
+      <button type="button" id="btnSettings" class="top-btn icon" data-i18n-title="settings"><span aria-hidden="true">⚙</span></button>
       <span class="badge-offline"><span class="dot"></span><span data-i18n="offlineBadge"></span></span>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="vi">VI</button>
@@ -51,6 +53,7 @@
     <section id="resultCard" class="card result-card" hidden>
       <div class="result-head"><strong data-i18n="resultTitle"></strong><span id="resultLine"></span></div>
       <p id="resultMsg"></p>
+      <button type="button" id="btnResultOpen" class="secondary small-btn" hidden><span aria-hidden="true">📂</span> <span data-i18n="openFolder"></span></button>
       <ul id="resultErrors"></ul>
     </section>
 
@@ -77,8 +80,8 @@
     <section id="exportCard" class="card" hidden>
       <h2 data-i18n="exportTitle"></h2>
       <div class="options">
-        <label class="opt"><input type="radio" name="out" value="zip" checked> <span data-i18n="outZip"></span></label>
-        <label class="opt" id="optFolder"><input type="radio" name="out" value="folder"> <span data-i18n="outFolder"></span></label>
+        <label class="opt"><input type="radio" name="out" value="zip" checked> <span id="outZipLabel"></span></label>
+        <label class="opt" id="optFolder"><input type="radio" name="out" value="folder"> <span id="outFolderLabel"></span></label>
       </div>
       <p class="muted small" id="folderNote" hidden data-i18n="folderUnsupported"></p>
       <p class="note" data-i18n="cleanNote"></p>
@@ -107,6 +110,32 @@
     </form>
   </dialog>
 
+  <dialog id="settingsDlg">
+    <form method="dialog" class="settings">
+      <h3 data-i18n="settings"></h3>
+      <section>
+        <h4 data-i18n="setFolder"></h4>
+        <div class="folder-box" id="setFolderLabel"></div>
+        <div class="row">
+          <button type="button" class="secondary" id="setPick" data-i18n="setPick"></button>
+          <button type="button" class="link" id="setReset"></button>
+        </div>
+        <div class="row" id="setPathRow" hidden>
+          <input type="text" id="setPath" spellcheck="false">
+          <button type="button" class="secondary" id="setPathApply" data-i18n="setApply"></button>
+        </div>
+        <p class="muted small" id="setFolderNote"></p>
+      </section>
+      <section>
+        <h4 data-i18n="setMode"></h4>
+        <label class="opt"><input type="radio" name="defMode" value="zip"> <span id="setModeZip"></span></label>
+        <label class="opt"><input type="radio" name="defMode" value="folder"> <span data-i18n="setModeFolder"></span></label>
+      </section>
+      <p class="err-text" id="setErr" hidden></p>
+      <div class="dlg-actions"><button type="submit" class="primary" data-i18n="setClose"></button></div>
+    </form>
+  </dialog>
+
   <script src="js/i18n.js"></script>
   <script src="js/util.js"></script>
   <script src="js/formats/registry.js"></script>
@@ -116,6 +145,7 @@
   <script src="js/formats/stl.js"></script>
   <script src="js/formats/obj.js"></script>
   <script src="js/zip.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/output.js"></script>
   <script src="js/app.js"></script>
 </body>

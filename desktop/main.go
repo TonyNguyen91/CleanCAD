@@ -3,7 +3,9 @@
 package main
 
 import (
+	"crypto/rand"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"net"
@@ -27,7 +29,8 @@ const (
 	fixedPort  = 47613
 	markerPath = "/__cleancad"
 	alivePath  = "/__alive"
-	csp        = "connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"
+	// connect-src 'self': trang chỉ được gọi API nội bộ của chính exe, không ra mạng ngoài
+	csp = "connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'"
 )
 
 // Đặt MIME cố định: trên Windows, registry có thể khai sai .js và trình duyệt sẽ chặn script.
@@ -44,18 +47,24 @@ var mimeTypes = map[string]string{
 
 var lastAlive atomic.Int64
 
-func handler(root fs.FS, host string) http.Handler {
+func handler(root fs.FS, host string, token string) http.Handler {
+	api := newAPI(token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Chỉ nhận đúng địa chỉ nội bộ (chống DNS rebinding)
 		if r.Host != host {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
+		h := w.Header()
+		if strings.HasPrefix(r.URL.Path, "/__api/") {
+			h.Set("Cache-Control", "no-store")
+			api.ServeHTTP(w, r)
+			return
+		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Cache-Control", "no-store")
 		h.Set("Referrer-Policy", "no-referrer")
@@ -80,6 +89,12 @@ func handler(root fs.FS, host string) http.Handler {
 		if err != nil {
 			http.NotFound(w, r)
 			return
+		}
+		if name == "index.html" {
+			// cho phép gọi API nội bộ + gắn token của phiên chạy này
+			html := strings.Replace(string(data), "connect-src 'none'", "connect-src 'self'", 1)
+			html = strings.Replace(html, "<meta charset=\"utf-8\">", "<meta charset=\"utf-8\">\n  <meta name=\"cleancad-token\" content=\""+token+"\">", 1)
+			data = []byte(html)
 		}
 		ct, ok := mimeTypes[strings.ToLower(path.Ext(name))]
 		if !ok {
@@ -185,7 +200,7 @@ func main() {
 	}
 	addr := ln.Addr().String()
 	url := "http://" + addr + "/"
-	srv := &http.Server{Handler: handler(root, addr), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Handler: handler(root, addr, newToken()), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
 			fatal(err)
@@ -220,4 +235,12 @@ func main() {
 			return
 		}
 	}
+}
+
+func newToken() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		fatal(err)
+	}
+	return hex.EncodeToString(b)
 }

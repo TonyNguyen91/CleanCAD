@@ -77,6 +77,18 @@
 - ✅ Bản web (GitHub Pages) có link tải `CleanCAD.exe`
 - ❌ Chữ ký số (cần chứng thư trả phí); icon riêng cho exe (để sau)
 
+#### Feature 7: Thư mục đầu ra mặc định + Cài đặt
+**Story:** Là kỹ sư, tôi muốn file sạch luôn vào một thư mục cố định và mở nhanh thư mục đó, để không phải chọn lại mỗi lần.
+
+**Done khi:**
+- ✅ Nút **📂 Thư mục đầu ra** trên thanh trên cùng
+  - Exe: mở Explorer tới thư mục đầu ra (mặc định `Downloads\CleanCAD`, tự tạo nếu chưa có)
+  - Web: chọn và ghi nhớ thư mục; lần sau xuất ghi thẳng vào đó (Chrome có thể hỏi lại quyền khi mở lại trang)
+- ✅ Hộp **⚙ Cài đặt**: thư mục đầu ra mặc định (chọn / về mặc định; exe cho dán đường dẫn), kiểu xuất mặc định (ZIP / từng file vào thư mục)
+- ✅ Exe: file ZIP cũng lưu thẳng vào thư mục đầu ra; xuất xong có nút "Mở thư mục"
+- ✅ Cài đặt lưu trên máy (exe: `%LOCALAPPDATA%\CleanCAD\settings.json`; web: bộ nhớ trình duyệt)
+- ❌ Tự mở thư mục sau khi xuất; trùng tên mặc định; đổi hậu tố; đổi ngày thay thế
+
 ### 🔵 SHOULD
 
 #### Feature 4: Tuỳ chọn từng trường
@@ -157,6 +169,8 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | Đóng tab khi đang xử lý | Trình duyệt hỏi xác nhận |
 | Exe: Windows SmartScreen cảnh báo (exe chưa ký số) | Hướng dẫn bấm More info → Run anyway; máy công ty có thể cần IT cho phép |
 | Exe: cổng 47613 bị chương trình khác chiếm | Tự chọn cổng ngẫu nhiên |
+| Exe: hộp chọn thư mục không mở được (PowerShell bị chặn) | Cho dán đường dẫn thư mục trong Cài đặt |
+| Thư mục đầu ra đã bị xoá / ổ đĩa rút ra | Exe tự tạo lại; không tạo được → báo lỗi, gợi ý chọn thư mục khác |
 | Exe: máy không có Edge | Dùng Chrome; không có thì mở trình duyệt mặc định |
 
 ---
@@ -193,3 +207,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | 2026-12-12 | v0.3.0 — Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ | Claude |
 | 2026-12-12 | v0.4.0 — Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc | Claude |
 | 2026-12-12 | v0.5.0 — Bản Windows CleanCAD.exe: 1 file, không cài đặt, mở cửa sổ riêng bằng Edge | Claude |
+| 2026-12-12 | v0.6.0 — Nút Thư mục đầu ra + hộp Cài đặt (thư mục mặc định, kiểu xuất mặc định) | Claude |

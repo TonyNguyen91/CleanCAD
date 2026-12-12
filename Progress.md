@@ -1,5 +1,27 @@
 # Progress — CleanCAD
 
+## Phiên 2026-12-12 22:35 — v0.6.0
+### ✅ Đã làm
+- Nút 📂 Thư mục đầu ra (exe: mở Explorer; web: chọn & nhớ thư mục)
+- Hộp ⚙ Cài đặt: thư mục đầu ra mặc định, kiểu xuất mặc định
+- Exe: ZIP lưu thẳng vào thư mục đầu ra, nút "Mở thư mục" sau khi xuất
+- Test: exe (bản Linux) qua 127.0.0.1 — đặt thư mục, xuất từng file / trùng tên / ZIP, API không token bị chặn; web với thư mục giả lập
+
+### 🔄 Đang dở
+- (không)
+
+### 🐞 Lỗi còn tồn
+- Chưa thử trên Windows thật: hộp chọn thư mục PowerShell, mở Explorer
+- GitHub Pages chưa bật
+
+### ➡️ Bước tiếp theo
+1. Anh thử CleanCAD.exe v0.6.0 trên Windows
+2. Thử batch file CAD thật
+3. Feature 4, 5
+
+### 📝 Ghi chú cho phiên sau
+- Sửa web xong nhớ chạy `bash desktop/build.sh`
+
 ## Phiên 2026-12-12 21:50 — v0.5.0
 ### ✅ Đã làm
 - Bản Windows `dist/CleanCAD.exe` (Feature 6): nhúng app web, mở cửa sổ Edge riêng, tự tắt khi đóng cửa sổ
