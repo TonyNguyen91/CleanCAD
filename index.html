@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Khoá mọi kết nối mạng: file không bao giờ bị gửi đi -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>CleanCAD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M9 11l7-4 7 4v10l-7 4-7-4z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M9 11l7-4 7 4v10l-7 4-7-4z"/><path d="M12 16l3 3 5-6"/></svg>
+      <div>
+        <h1>CleanCAD</h1>
+        <p data-i18n="tagline"></p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="badge-offline"><span class="dot"></span><span data-i18n="offlineBadge"></span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="vi">VI</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="drop" class="dropzone" tabindex="0">
+      <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v24M14 20l10 10 10-10"/><path d="M8 32v8h32v-8"/></svg>
+      <strong data-i18n="dropTitle"></strong>
+      <span class="hint" data-i18n="dropHint"></span>
+      <button type="button" id="btnPick" class="secondary" data-i18n="pickFiles"></button>
+      <div class="formats">STEP · STP · X_T · STL · OBJ · IGES · IGS</div>
+      <input type="file" id="fileInput" multiple hidden accept=".step,.stp,.x_t,.xmt_txt,.stl,.obj,.igs,.iges">
+    </section>
+
+    <section id="progressCard" class="card progress-card" hidden aria-live="polite">
+      <div class="prog-head">
+        <span class="spinner" aria-hidden="true"></span>
+        <strong id="progTitle"></strong>
+        <span class="prog-pct" id="progPct"></span>
+        <span class="prog-time" id="progTime"></span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="progBar"></div></div>
+      <div class="prog-detail" id="progDetail"></div>
+    </section>
+
+    <section id="resultCard" class="card result-card" hidden>
+      <div class="result-head"><strong data-i18n="resultTitle"></strong><span id="resultLine"></span></div>
+      <p id="resultMsg"></p>
+      <ul id="resultErrors"></ul>
+    </section>
+
+    <section id="listCard" class="card" hidden>
+      <div class="card-head">
+        <h2 data-i18n="filesTitle"></h2>
+        <span class="muted" id="listSummary"></span>
+        <button type="button" id="btnClear" class="link" data-i18n="clearAll"></button>
+      </div>
+      <table class="files">
+        <thead>
+          <tr>
+            <th data-i18n="colName"></th>
+            <th data-i18n="colFormat"></th>
+            <th class="num" data-i18n="colSize"></th>
+            <th data-i18n="colStatus"></th>
+            <th class="act"></th>
+          </tr>
+        </thead>
+        <tbody id="fileRows"></tbody>
+      </table>
+    </section>
+
+    <section id="exportCard" class="card" hidden>
+      <h2 data-i18n="exportTitle"></h2>
+      <div class="options">
+        <label class="opt"><input type="radio" name="out" value="zip" checked> <span data-i18n="outZip"></span></label>
+        <label class="opt" id="optFolder"><input type="radio" name="out" value="folder"> <span data-i18n="outFolder"></span></label>
+      </div>
+      <p class="muted small" id="folderNote" hidden data-i18n="folderUnsupported"></p>
+      <p class="note" data-i18n="cleanNote"></p>
+      <button type="button" id="btnClean" class="primary"></button>
+    </section>
+  </main>
+
+  <footer>
+    <span>CleanCAD <span id="appVersion"></span></span>
+    <span class="sep">·</span>
+    <span data-i18n="footerPrivacy"></span>
+  </footer>
+
+  <dialog id="conflictDlg">
+    <form method="dialog">
+      <h3 data-i18n="conflictTitle"></h3>
+      <p id="conflictMsg"></p>
+      <p class="warn" id="conflictOriginal" hidden data-i18n="conflictOriginal"></p>
+      <label class="chk"><input type="checkbox" id="conflictAll"> <span data-i18n="conflictAll"></span></label>
+      <div class="dlg-actions">
+        <button type="button" class="danger" id="cOverwrite" data-i18n="conflictOverwrite"></button>
+        <button type="button" class="primary" id="cSuffix" data-i18n="conflictSuffix"></button>
+        <button type="button" class="secondary" id="cSkip" data-i18n="conflictSkip"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/formats/registry.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

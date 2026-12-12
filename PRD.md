@@ -173,3 +173,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | Ngày | Thay đổi | Người cập nhật |
 |---|---|---|
 | 2026-12-12 | v1 — draft đầu tiên (v0.1.0) | Tung + Claude |
+| 2026-12-12 | v0.2.0 — Giao diện, nạp nhiều file, song ngữ VI/EN, thanh tiến trình | Claude |

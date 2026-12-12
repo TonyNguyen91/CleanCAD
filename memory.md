@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Repo: https://github.com/TonyNguyen91/CleanCAD (public, nhánh main)
 - Mục tiêu: xoá metadata nhận dạng trong file STEP/STP, X_T, STL, OBJ, IGES ngay trên trình duyệt
-- Phiên bản hiện tại: 0.1.0
+- Phiên bản hiện tại: 0.2.0
 
 ## Quyết định đã chốt
 - [2026-12-12] Mặc định xoá trắng; trường bắt buộc có giá trị thì dùng giá trị tối thiểu (IGES `1H `, OBJ `o object_N` / `g group_N`) — để file vẫn hợp lệ
@@ -23,9 +23,16 @@
 - Không đưa thông tin cá nhân của người dùng vào PRD/app
 
 ## Cấu trúc file
+- `index.html` — trang chính, CSP khoá mạng
+- `css/style.css` — giao diện
+- `js/i18n.js` — từ điển VI/EN (`CC.i18n`)
+- `js/util.js` — đọc byte theo chunk, `applyEdits`, CRC32 (`CC.util`)
+- `js/formats/registry.js` — danh sách định dạng; mỗi file trong `js/formats/` gắn `scan()`
+- `js/app.js` — giao diện, hàng đợi quét, xuất; `APP_VERSION`
 - `PRD.md`, `memory.md`, `Progress.md`, `CHANGELOG.md`, `VERSION`
 
 ## Lỗi đã gặp & cách sửa
+- [2026-12-12] Môi trường cloud của Claude bị proxy chặn push tag (HTTP 403) — commit vẫn push được; tag giữ ở clone, người dùng tự `git push --tags` hoặc tạo release trên GitHub
 
 ## Không làm
 - Làm sạch hình học
