@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.0] — 2026-12-12
+- Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc
+- STEP: làm sạch thêm múi giờ
+
 ## [0.3.0] — 2026-12-12
 - Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ
 - Bộ kiểm thử Node tests/run.js

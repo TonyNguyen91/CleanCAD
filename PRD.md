@@ -45,7 +45,7 @@
 **Story:** Là kỹ sư, tôi muốn thấy trong file đang chứa thông tin gì, để biết cái gì sẽ bị xoá.
 
 **Done khi:**
-- ✅ STEP: FILE_NAME (tên file, thời gian, tác giả, tổ chức, preprocessor, phần mềm, người duyệt), FILE_DESCRIPTION, chú thích `/* */`; trong DATA: PERSON, ORGANIZATION, ADDRESS, CALENDAR_DATE, ORDINAL_DATE, LOCAL_TIME
+- ✅ STEP: FILE_NAME (tên file, thời gian, tác giả, tổ chức, preprocessor, phần mềm, người duyệt), FILE_DESCRIPTION, chú thích `/* */`; trong DATA: PERSON, ORGANIZATION, ADDRESS, CALENDAR_DATE, ORDINAL_DATE, LOCAL_TIME, múi giờ (COORDINATED_UNIVERSAL_TIME_OFFSET → UTC+0)
 - ✅ IGES: Start section; Global section (product ID gửi/nhận, tên file, native system, preprocessor, ngày tạo, ngày sửa, tác giả, tổ chức)
 - ✅ X_T: header PART1 (MC, MC_MODEL, MC_ID, OS, OS_RELEASE, FRU, APPL, SITE, USER, KEY, FILE, DATE)
 - ✅ STL: header 80 byte (nhị phân) / tên sau `solid`, `endsolid` (ASCII)
@@ -115,7 +115,7 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 
 - **Performance:** file thường 50–70 MB, lớn nhất ~300 MB; batch thường 5–7 file, tối đa ~30 file.
   - IGES, X_T, STL nhị phân: chỉ đọc/sửa đoạn đầu (+ cuối với IGES) → gần như tức thì.
-  - STEP, OBJ, STL ASCII: phải quét hết file vì thông tin có thể nằm rải rác (PERSON/ORGANIZATION trong DATA, chú thích `#`…) → mục tiêu ≤ 10 s cho file 300 MB.
+  - STEP, OBJ, STL ASCII: phải quét hết file vì thông tin có thể nằm rải rác (PERSON/ORGANIZATION trong DATA, chú thích `#`…) → mục tiêu ≤ 10 s cho file 300 MB (đo thực tế trên Chrome: STEP 280 MB + STL 280 MB quét xong trong ~5,5 s, tạo ZIP ~3,5 s).
 - **Tiến trình (bắt buộc):** luôn hiển thị rõ app đang làm gì — thanh tiến trình tổng + thanh tiến trình từng file, % và tên file đang xử lý, bước hiện tại (đang quét / đang làm sạch / đang nén / đang ghi), thời gian đã chạy. Giao diện không bị treo (xử lý theo chunk, nhường luồng giữa các chunk).
 - **Security:** không kết nối mạng (CSP `connect-src 'none'`), không CDN, không analytics.
 - **Toàn vẹn file:** phần hình học giữ nguyên từng byte; không ghi đè file gốc.
@@ -175,3 +175,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | 2026-12-12 | v1 — draft đầu tiên (v0.1.0) | Tung + Claude |
 | 2026-12-12 | v0.2.0 — Giao diện, nạp nhiều file, song ngữ VI/EN, thanh tiến trình | Claude |
 | 2026-12-12 | v0.3.0 — Quét metadata 6 định dạng: STEP, IGES, X_T, STL ASCII/nhị phân, OBJ | Claude |
+| 2026-12-12 | v0.4.0 — Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc | Claude |

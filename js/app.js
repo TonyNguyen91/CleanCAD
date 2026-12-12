@@ -2,7 +2,7 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.3.0';
+  const APP_VERSION = '0.4.0';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);

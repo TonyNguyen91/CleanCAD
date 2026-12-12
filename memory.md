@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Repo: https://github.com/TonyNguyen91/CleanCAD (public, nhánh main)
 - Mục tiêu: xoá metadata nhận dạng trong file STEP/STP, X_T, STL, OBJ, IGES ngay trên trình duyệt
-- Phiên bản hiện tại: 0.3.0
+- Phiên bản hiện tại: 0.4.0
 
 ## Quyết định đã chốt
 - [2026-12-12] Mặc định xoá trắng; trường bắt buộc có giá trị thì dùng giá trị tối thiểu (IGES `1H `, OBJ `o object_N` / `g group_N`) — để file vẫn hợp lệ
@@ -32,6 +32,8 @@
 - `js/formats/registry.js` — danh sách định dạng; mỗi file trong `js/formats/` gắn `scan()`
 - `js/formats/step.js|iges.js|xt.js|stl.js|obj.js` — bộ quét + tạo edit từng định dạng
 - `tests/run.js` — kiểm thử Node (`node tests/run.js [--perf] [-v]`), kể cả chunk 1–64 byte
+- `js/zip.js` — ZIP store tự viết, thời gian 2000-01-01, giới hạn 4 GB (`CC.zip`)
+- `js/output.js` — tải về / ghi thư mục, hỏi khi trùng tên, nhận diện file gốc bằng size+lastModified (`CC.output`)
 - `js/app.js` — giao diện, hàng đợi quét, xuất; `APP_VERSION`
 - `PRD.md`, `memory.md`, `Progress.md`, `CHANGELOG.md`, `VERSION`
 
