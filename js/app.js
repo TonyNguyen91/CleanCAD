@@ -2,7 +2,7 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.6.1';
+  const APP_VERSION = '0.7.0';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);
@@ -13,6 +13,7 @@
   if (!CC.settings) missing.push('js/settings.js');
   if (!CC.zip) missing.push('js/zip.js');
   if (!CC.output) missing.push('js/output.js');
+  if (!CC.origin) missing.push('js/origin.js');
   ['step', 'iges', 'xt', 'stl', 'obj'].forEach((id) => { const f = CC.formats && CC.formats.get(id); if (!f || !f.scan) missing.push('js/formats/' + id + '.js'); });
   if (!CC.settings) {
     CC.settings = { exe: false, outMode: 'zip', folderLabel: '', isDefault: true, canPick: false,
@@ -89,6 +90,10 @@
           it.info = res.info || '';
           it.scanned = true;
           it.status = countFields(it) ? 'found' : 'clean';
+          try {
+            it.origin = await CC.origin.analyze(it.file, it.fmt.id);
+            if (it.origin && it.origin.explicit.length) CC.origin.learn(it.fmt.id, it.origin.explicit[0].name, it.origin.features, it.origin.sig, 'auto');
+          } catch (e) { console.error(e); it.origin = null; }
         } catch (e) {
           if (!(e instanceof U.CCError)) console.error(e);
           it.status = 'error';
@@ -98,6 +103,7 @@
         if (state.items.includes(it)) renderRow(it);
       }
     } finally {
+      refreshOrigins();
       state.scanning = false;
       state.run = null;
       setBusy(false);
@@ -179,6 +185,7 @@
         it.info ? el('span', { class: 'fmt-info', text: it.info }) : null
       ]),
       el('td', { class: 'num', text: U.formatSize(it.file.size) }),
+      el('td', null, [originCell(it)]),
       el('td', null, [statusCell(it)]),
       el('td', { class: 'act' }, [el('button', {
         type: 'button', class: 'icon-btn', title: t('remove'), text: '✕',
@@ -191,7 +198,7 @@
   }
 
   function detailRow(it) {
-    const td = el('td', { colspan: 5 });
+    const td = el('td', { colspan: 6 });
     const shown = it.fields;
     if (!shown.length) {
       td.append(el('div', { class: 'no-meta', text: t('noMeta') }));
@@ -213,7 +220,61 @@
         tbody
       ]));
     }
+    if (it.origin) td.append(originBox(it));
     return el('tr', { class: 'detail', 'data-detail': it.id }, [td]);
+  }
+
+  // ---------- Nguồn gốc ----------
+  function refreshOrigins() {
+    if (!CC.origin) return;
+    state.items.forEach((it) => {
+      const o = it.origin;
+      if (!o) return;
+      o.pred = CC.origin.predict(o.fmt, o.features, o.sig);
+      o.manual = CC.origin.manualLabel(o.fmt, o.sig);
+    });
+    const dl = $('#orgNames');
+    if (dl) dl.replaceChildren(...CC.origin.knownNames().map((n) => el('option', { value: n })));
+  }
+
+  function originCell(it) {
+    const o = it.origin;
+    if (!it.scanned || !o) return el('span', { class: 'muted', text: '—' });
+    if (o.manual) return el('span', { class: 'org manual', text: o.manual, title: t('orgManualTip') });
+    if (o.explicit.length) return el('span', { class: 'org sure', text: o.explicit[0].name, title: t('orgExplicitTip') });
+    if (o.pred) return el('span', { class: 'org guess', text: '≈ ' + o.pred.name + ' · ' + Math.round(o.pred.score * 100) + '%', title: t('orgGuessTip') });
+    return el('span', { class: 'muted small', text: t('orgUnknown') });
+  }
+
+  function originBox(it) {
+    const o = it.origin;
+    const box = el('div', { class: 'origin-box' }, [el('h4', { text: t('orgTitle') })]);
+    if (o.manual) box.append(el('p', null, [el('strong', { text: t('orgManual', { name: o.manual }) })]));
+    o.explicit.forEach((x) => box.append(el('p', null, [
+      el('strong', { text: t('orgExplicit', { name: x.name }) }),
+      document.createTextNode(' «'), el('span', { class: 'ev', text: x.evidence }), document.createTextNode('»' + t('orgWillClean'))
+    ])));
+    if (o.hints.length) box.append(el('p', { text: t('orgHints', { list: o.hints.join(', ') }) }));
+    if (o.kernel) box.append(el('p', { text: t('orgKernel', { v: o.kernel }) }));
+    if (o.pred) {
+      box.append(el('p', { text: t('orgPred', { name: o.pred.name, score: Math.round(o.pred.score * 100), n: o.pred.n }) + (o.pred.close ? t('orgClose', { name: o.pred.close }) : '') }));
+      if (o.explicit.length) box.append(el('p', { class: 'warn', text: t('orgResidual', { name: o.pred.name }) }));
+    } else {
+      box.append(el('p', { class: 'muted', text: CC.origin.stats().samples > (o.explicit.length ? 1 : 0) ? t('orgNoMatch') : t('orgNoData') }));
+    }
+    const input = el('input', { type: 'text', list: 'orgNames', placeholder: t('orgAssignPh'), value: o.manual || '' });
+    const save = () => {
+      const v = input.value.trim();
+      if (!v) return;
+      CC.origin.learn(o.fmt, v, o.features, o.sig, 'manual');
+      refreshOrigins();
+      renderAll();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+    box.append(el('div', { class: 'assign' }, [el('span', { text: t('orgAssign') }), input, el('button', { type: 'button', class: 'secondary', text: t('orgSave'), onclick: save })]));
+    const feats = Object.entries(o.features).map(([k, v]) => k + ' = ' + v).join('\n');
+    box.append(el('details', null, [el('summary', { text: t('orgFeatures', { n: Object.keys(o.features).length }) }), el('pre', { text: feats })]));
+    return box;
   }
 
   function truncate(s, n) { s = String(s); return s.length > n ? s.slice(0, n) + '…' : s; }
@@ -299,6 +360,7 @@
     const fr = document.querySelector('input[name="defMode"][value="folder"]');
     fr.disabled = !S.canPick;
     document.querySelector('input[name="defMode"][value="' + (S.canPick ? S.outMode : 'zip') + '"]').checked = true;
+    if (CC.origin) $('#setOrgStats').textContent = t('setOrgStats', CC.origin.stats());
   }
 
   async function settingsAction(fn) {
@@ -486,6 +548,14 @@
       setExportRadio(CC.settings.outMode);
     })));
 
+    $('#setOrgClear').addEventListener('click', () => {
+      if (!window.confirm(t('setOrgConfirm'))) return;
+      CC.origin.clear();
+      refreshOrigins();
+      renderSettings();
+      renderAll();
+    });
+
     $('#btnClear').addEventListener('click', () => { if (!state.busy) { state.items = []; hideResult(); renderAll(); } });
     $('#btnClean').addEventListener('click', doExport);
 
@@ -508,6 +578,7 @@
     // Bản web online: hiện link tải bản Windows
     $('#exeLink').hidden = location.protocol !== 'https:';
 
+    refreshOrigins();
     renderAll();
     if (missing.length) showResult({ fatal: t('err.missingFiles', { list: missing.join(', ') }) });
     CC.settings.load()

@@ -65,7 +65,7 @@
     const m = /^\s*((?:#\d+\s*=\s*)?)([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(s);
     if (!m) return null;
     const r = parseList(s, m[0].length);
-    return { prefix: m[1].replace(/\s+/g, ''), kw: m[2].toUpperCase(), args: r.items };
+    return { prefix: m[1].trim(), kw: m[2].toUpperCase(), args: r.items }; // giữ nguyên kiểu viết '#1=' / '#1 = ' (dấu vân tay)
   }
 
   function ser(it) {
@@ -213,7 +213,7 @@
       if (!ent) continue;
       const r = rewrite(ent);
       if (!r) continue;
-      if (/^(PERSON|ORGANIZATION|.*ADDRESS|CALENDAR_DATE|ORDINAL_DATE|LOCAL_TIME|COORDINATED_UNIVERSAL_TIME_OFFSET)$/.test(ent.kw) && ent.prefix) r.fields.forEach((f) => { f.sub = ent.prefix.replace('=', ''); });
+      if (/^(PERSON|ORGANIZATION|.*ADDRESS|CALENDAR_DATE|ORDINAL_DATE|LOCAL_TIME|COORDINATED_UNIVERSAL_TIME_OFFSET)$/.test(ent.kw) && ent.prefix) r.fields.forEach((f) => { f.sub = ent.prefix.replace(/\s*=\s*$/, ''); });
       fields.push(...r.fields);
       edits.push(U.edit(h.start, h.end, r.text));
     }

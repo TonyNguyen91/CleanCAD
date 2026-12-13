@@ -3,7 +3,7 @@
 ## Thông tin dự án
 - Repo: https://github.com/TonyNguyen91/CleanCAD (public, nhánh main)
 - Mục tiêu: xoá metadata nhận dạng trong file STEP/STP, X_T, STL, OBJ, IGES ngay trên trình duyệt
-- Phiên bản hiện tại: 0.6.1
+- Phiên bản hiện tại: 0.7.0
 
 ## Quyết định đã chốt
 - [2026-12-12] Mặc định xoá trắng; trường bắt buộc có giá trị thì dùng giá trị tối thiểu (IGES `1H `, OBJ `o object_N` / `g group_N`) — để file vẫn hợp lệ
@@ -21,6 +21,8 @@
 - [2026-12-12] Exe: index.html được server sửa `connect-src 'self'` + gắn meta `cleancad-token`; mọi /__api/ cần header X-CleanCAD-Token; ghi file theo chunk 8 MB vào `.cleancad-part` rồi rename
 - [2026-12-12] Exe: hộp chọn thư mục qua PowerShell (script qua stdin, không dùng -EncodedCommand để tránh bị diệt virus nghi ngờ); bị chặn thì dán đường dẫn
 - [2026-12-12] Người dùng chỉ chọn 2 cài đặt: thư mục + kiểu xuất (không làm: trùng tên mặc định, hậu tố, ngày thay thế, tự mở thư mục)
+- [2026-12-13] Phân tích nguồn gốc (v0.7.0): (1) chuỗi ghi rõ tên phần mềm → chắc chắn; (2) dấu vân tay định dạng chỉ dùng đặc điểm CleanCAD KHÔNG sửa (để file sạch vẫn so được); tự học từ file ghi rõ phần mềm + gán tay, lưu localStorage `cleancad.origin`; ngưỡng ≥0.9 khá chắc, ≥0.75 có thể — không viết sẵn quy tắc từng phần mềm vì chưa có file mẫu thật
+- [2026-12-13] STEP: khi viết lại câu lệnh giữ nguyên kiểu `#1=` / `#1 = ` (là dấu vân tay)
 - [2026-12-12] exe chưa ký số → SmartScreen cảnh báo; chưa có icon riêng (không cài được công cụ tạo resource)
 - [2026-12-12] OBJ: tên đã có dạng object_N/group_N coi là sạch
 
@@ -39,6 +41,7 @@
 - `js/formats/step.js|iges.js|xt.js|stl.js|obj.js` — bộ quét + tạo edit từng định dạng
 - `tests/run.js` — kiểm thử Node (`node tests/run.js [--perf] [-v]`), kể cả chunk 1–64 byte
 - `js/settings.js` — cài đặt + adapter thư mục đích (exe API / FS Access handle) (`CC.settings`)
+- `js/origin.js` — phân tích nguồn gốc: KNOWN regex, trích dấu vân tay 5 định dạng, học/so khớp (`CC.origin`)
 - `js/zip.js` — ZIP store tự viết, thời gian 2000-01-01, giới hạn 4 GB (`CC.zip`)
 - `js/output.js` — tải về / ghi thư mục, hỏi khi trùng tên, nhận diện file gốc bằng size+lastModified (`CC.output`)
 - `js/app.js` — giao diện, hàng đợi quét, xuất; `APP_VERSION`

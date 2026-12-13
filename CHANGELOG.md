@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.0] — 2026-12-13
+- Phân tích nguồn gốc: nhận diện tên phần mềm ghi trong file + dấu vân tay định dạng tự học, gán nguồn gốc bằng tay
+- STEP: giữ nguyên kiểu viết #1= / #1 = khi làm sạch
+
 ## [0.6.1] — 2026-12-13
 - Sửa lỗi "reading 'exe'" khi js/settings.js không tải được: gắn ?v=phiên bản cho css/js để tránh trộn cache, báo rõ file thiếu
 

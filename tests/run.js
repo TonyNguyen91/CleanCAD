@@ -6,7 +6,7 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 ['js/i18n.js', 'js/util.js', 'js/formats/registry.js', 'js/formats/step.js', 'js/formats/iges.js',
-  'js/formats/xt.js', 'js/formats/stl.js', 'js/formats/obj.js', 'js/zip.js']
+  'js/formats/xt.js', 'js/formats/stl.js', 'js/formats/obj.js', 'js/zip.js', 'js/origin.js']
   .forEach((f) => { if (fs.existsSync(path.join(ROOT, f))) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); });
 const CC = globalThis.CC;
 const U = CC.util;
@@ -129,6 +129,41 @@ async function runCase(c, chunk) {
     const r = await runCase(CASES[4], 8 << 20);
     const src = stlBin();
     ok(Buffer.from(r.out, 'latin1').subarray(80).equals(src.subarray(80)), 'STL nhị phân: phần hình học bị đổi');
+  }
+  // Phân tích nguồn gốc: học từ file gốc, nhận ra lại file đã làm sạch
+  if (CC.origin) {
+    U.CHUNK = 8 << 20;
+    const O = CC.origin;
+    const fileOf = (name, data) => new File([typeof data === 'string' ? enc(data) : data], name, { lastModified: 1 });
+    const expect = { 'body.stp': 'CATIA V5', 'part.igs': 'CATIA V5', 'part.x_t': 'SolidWorks', 'b.stl': 'SolidWorks', 'c.obj': 'Blender', 'a.stl': null };
+    // mẫu STEP thứ 2, kiểu viết khác → gán tay "Onshape"
+    const STEP2 = STEP.replace(/#(\d+)=/g, '#$1 = ').replace('(0.,0.,1.5)', '(0.0E+00,0.0E+00,1.5E+00)')
+      .replace('DATA;', "DATA;\r\n#50 = CARTESIAN_POINT('',(1.25E+00,2.5E-01,3.0E+00));\r\n#51 = CARTESIAN_POINT('',(4.0E+00,5.5E+00,6.0E+00));\r\n#52 = DIRECTION('',(0.0E+00,0.0E+00,1.0E+00));")
+      .replace(/CATIA Version 5 Release 2019/, 'X').replace(/CATIA V5 STEP Exchange/, 'x');
+    console.log('• nguồn gốc');
+    for (const c of CASES) {
+      const f = fileOf(c.name, c.data);
+      const a = await O.analyze(f, c.fmt);
+      const name = a.explicit[0] ? a.explicit[0].name : null;
+      ok(name === expect[c.name], c.name + ': nhận diện ' + name + ' (mong ' + expect[c.name] + ')');
+      if (name) O.learn(c.fmt, name, a.features, a.sig, 'auto');
+    }
+    const s2 = await O.analyze(fileOf('other.stp', STEP2), 'step');
+    O.learn('step', 'Onshape', s2.features, s2.sig, 'manual');
+    for (const c of CASES) {
+      if (!expect[c.name]) continue;
+      const r = await runCase(c, 8 << 20);
+      const a = await O.analyze(fileOf('clean_' + c.name, enc(r.out)), c.fmt);
+      ok(a.explicit.length === 0, c.name + ': file sạch vẫn còn tên phần mềm ' + JSON.stringify(a.explicit));
+      const p = O.predict(c.fmt, a.features, a.sig);
+      ok(p && p.name === expect[c.name], c.name + ': file sạch đoán ' + JSON.stringify(p));
+      console.log('  ' + c.name + ' sạch → ' + (p ? p.name + ' ' + Math.round(p.score * 100) + '% (' + p.level + ')' : '?'));
+    }
+    const r2 = await runCase({ fmt: 'step', data: STEP2 }, 8 << 20);
+    const a2 = await O.analyze(fileOf('clean_other.stp', enc(r2.out)), 'step');
+    const p2 = O.predict('step', a2.features, a2.sig);
+    ok(p2 && p2.name === 'Onshape', 'other.stp sạch đoán ' + JSON.stringify(p2));
+    console.log('  other.stp sạch → ' + (p2 ? p2.name + ' ' + Math.round(p2.score * 100) + '%' : '?'));
   }
   // ZIP
   if (CC.zip) {

@@ -163,6 +163,20 @@ dialog .warn { color: var(--amber); background: var(--amber-soft); padding: 8px 
 
 footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 14px; }
 footer .sep { margin: 0 6px; }
+.org { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.org.sure { background: #e8eefc; color: #1e40af; font-weight: 600; }
+.org.manual { background: #f1ecfb; color: #5b21b6; font-weight: 600; }
+.org.guess { border: 1px dashed #8aa0c8; color: #1e3a8a; }
+.origin-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; }
+.origin-box h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.origin-box p { margin: 3px 0; }
+.origin-box .ev { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: #7a2e0e; }
+.origin-box .warn { color: var(--amber); background: var(--amber-soft); padding: 6px 9px; border-radius: 6px; margin: 6px 0; }
+.origin-box .assign { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.origin-box input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid #c9d2da; border-radius: 6px; width: 220px; }
+.origin-box details { margin-top: 8px; }
+.origin-box summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.origin-box pre { font-size: 11.5px; background: #f4f6f8; padding: 8px; border-radius: 6px; max-height: 220px; overflow: auto; margin: 6px 0 0; }
 footer a { color: var(--accent); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
 

@@ -1,5 +1,26 @@
 # Progress — CleanCAD
 
+## Phiên 2026-12-13 17:20 — v0.7.0
+### ✅ Đã làm
+- v0.6.1: sửa lỗi "reading 'exe'" (thiếu js/settings.js) — gắn ?v= cho css/js, báo rõ file thiếu
+- v0.7.0: Phân tích nguồn gốc — cột Nguồn gốc, khung chi tiết (bằng chứng, dấu vân tay, cảnh báo còn lộ sau khi làm sạch), gán tay, xoá dữ liệu học trong Cài đặt
+- Test Node: file sạch của 5 định dạng được nhận ra đúng phần mềm từ mẫu đã học
+
+### 🔄 Đang dở
+- (không)
+
+### 🐞 Lỗi còn tồn
+- Độ chính xác nguồn gốc mới thử trên file mẫu tự tạo — cần file thật từ Onshape / CATIA / NX… để kiểm chứng
+- Chưa thử exe v0.6.x/v0.7.0 trên Windows thật
+
+### ➡️ Bước tiếp theo
+1. Anh nạp file gốc thật của từng phần mềm để app học, rồi thử với file đã sạch
+2. (Đề xuất) Chia sẻ dữ liệu học cho cả team (xuất/nhập file)
+3. Feature 4, 5
+
+### 📝 Ghi chú cho phiên sau
+- Sửa web xong nhớ chạy `bash desktop/build.sh`
+
 ## Phiên 2026-12-12 22:35 — v0.6.0
 ### ✅ Đã làm
 - Nút 📂 Thư mục đầu ra (exe: mở Explorer; web: chọn & nhớ thư mục)

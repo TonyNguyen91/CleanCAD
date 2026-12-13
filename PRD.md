@@ -89,6 +89,18 @@
 - ✅ Cài đặt lưu trên máy (exe: `%LOCALAPPDATA%\CleanCAD\settings.json`; web: bộ nhớ trình duyệt)
 - ❌ Tự mở thư mục sau khi xuất; trùng tên mặc định; đổi hậu tố; đổi ngày thay thế
 
+#### Feature 8: Phân tích nguồn gốc
+**Story:** Là kỹ sư, tôi muốn biết một file (kể cả file đã sạch metadata) nhiều khả năng được xuất từ phần mềm CAD nào, để hiểu file nhận về và biết file mình gửi đi còn lộ gì.
+
+**Done khi:**
+- ✅ Nhận diện **chuỗi ghi rõ** tên phần mềm (header STEP, Global IGES, APPL của X_T, header STL, chú thích OBJ) → "chắc chắn", ghi chú là sẽ bị xoá khi làm sạch
+- ✅ Trích **dấu vân tay định dạng** (phần CleanCAD không sửa): cách viết số, cách đánh ID, chuẩn STEP, dung sai, loại entity, tham số IGES, phiên bản Parasolid, kiểu pháp tuyến STL, kiểu mặt OBJ, kiểu xuống dòng…
+- ✅ **Tự học trên máy**: file nào ghi rõ phần mềm thì dấu vân tay của nó được ghi nhớ; file không ghi rõ được so với dữ liệu đã học → "có thể là X (độ giống %)"
+- ✅ Gán nguồn gốc bằng tay cho một file để dạy app
+- ✅ Cột "Nguồn gốc" trong bảng + chi tiết bằng chứng; cảnh báo nếu file sau khi làm sạch vẫn giống dấu vân tay của phần mềm đã biết
+- ✅ Cài đặt: xem số mẫu đã học, xoá dữ liệu học
+- ❌ Bộ quy tắc dựng sẵn cho từng phần mềm (chưa có file mẫu thật để kiểm chứng); chia sẻ dữ liệu học cho cả team (để sau)
+
 ### 🔵 SHOULD
 
 #### Feature 4: Tuỳ chọn từng trường
@@ -171,6 +183,7 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | Exe: cổng 47613 bị chương trình khác chiếm | Tự chọn cổng ngẫu nhiên |
 | Exe: hộp chọn thư mục không mở được (PowerShell bị chặn) | Cho dán đường dẫn thư mục trong Cài đặt |
 | Thư mục đầu ra đã bị xoá / ổ đĩa rút ra | Exe tự tạo lại; không tạo được → báo lỗi, gợi ý chọn thư mục khác |
+| Phân tích nguồn gốc chưa có dữ liệu học | Hiện "Chưa xác định" + gợi ý nạp vài file gốc (chưa làm sạch) của từng phần mềm để app học |
 | Exe: máy không có Edge | Dùng Chrome; không có thì mở trình duyệt mặc định |
 
 ---
@@ -208,3 +221,4 @@ Không có tích hợp bên thứ 3. App không gọi API, không gửi dữ li�
 | 2026-12-12 | v0.4.0 — Làm sạch và xuất: ZIP hoặc ghi vào thư mục, hỏi khi trùng tên, chặn ghi đè file gốc | Claude |
 | 2026-12-12 | v0.5.0 — Bản Windows CleanCAD.exe: 1 file, không cài đặt, mở cửa sổ riêng bằng Edge | Claude |
 | 2026-12-12 | v0.6.0 — Nút Thư mục đầu ra + hộp Cài đặt (thư mục mặc định, kiểu xuất mặc định) | Claude |
+| 2026-12-13 | v0.7.0 — Phân tích nguồn gốc: nhận diện tên phần mềm ghi trong file + dấu vân tay định dạng tự học, gán nguồn gốc bằng tay | Claude |
