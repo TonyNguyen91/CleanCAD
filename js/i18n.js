@@ -76,6 +76,7 @@
       'err.badPath': 'Không dùng được thư mục này: {msg}',
       'err.badName': 'Tên file không hợp lệ trên Windows.',
       'err.exeGone': 'Mất kết nối với CleanCAD.exe — hãy mở lại chương trình.',
+      'err.missingFiles': 'Không tải được: {list}. Hãy bấm Ctrl+F5 để tải lại trang (bản exe: tắt hẳn rồi mở lại).',
       // field labels
       'f.filename': 'Tên file gốc', 'f.timestamp': 'Thời gian tạo', 'f.author': 'Tác giả', 'f.org': 'Tổ chức',
       'f.preprocessor': 'Bộ xuất (preprocessor)', 'f.software': 'Phần mềm', 'f.authorization': 'Người duyệt',
@@ -173,6 +174,7 @@
       'err.badPath': 'Cannot use this folder: {msg}',
       'err.badName': 'File name is not valid on Windows.',
       'err.exeGone': 'Lost connection to CleanCAD.exe — please start it again.',
+      'err.missingFiles': 'Could not load: {list}. Press Ctrl+F5 to reload (exe: quit completely and start again).',
       'f.filename': 'Original file name', 'f.timestamp': 'Created', 'f.author': 'Author', 'f.org': 'Organization',
       'f.preprocessor': 'Preprocessor', 'f.software': 'Software', 'f.authorization': 'Authorization',
       'f.description': 'Description', 'f.comment': 'Comment', 'f.person': 'Person (PERSON)',

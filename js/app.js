@@ -2,11 +2,22 @@
 (function (CC) {
   'use strict';
 
-  const APP_VERSION = '0.6.0';
+  const APP_VERSION = '0.6.1';
   const U = CC.util;
   const t = (k, p) => CC.i18n.t(k, p);
   const $ = (s) => document.querySelector(s);
   const MAX_FIELDS_SHOWN = 40;
+
+  // Kiểm tra đủ các file script: thiếu (trình duyệt dùng bản cũ trong cache, tải lỗi…) thì báo rõ thay vì hỏng ngầm
+  const missing = [];
+  if (!CC.settings) missing.push('js/settings.js');
+  if (!CC.zip) missing.push('js/zip.js');
+  if (!CC.output) missing.push('js/output.js');
+  ['step', 'iges', 'xt', 'stl', 'obj'].forEach((id) => { const f = CC.formats && CC.formats.get(id); if (!f || !f.scan) missing.push('js/formats/' + id + '.js'); });
+  if (!CC.settings) {
+    CC.settings = { exe: false, outMode: 'zip', folderLabel: '', isDefault: true, canPick: false,
+      load: async () => {}, setMode: async () => {}, pickFolder: async () => false, resetFolder: async () => {}, getDir: async () => null };
+  }
 
   const state = {
     items: [],
@@ -498,6 +509,7 @@
     $('#exeLink').hidden = location.protocol !== 'https:';
 
     renderAll();
+    if (missing.length) showResult({ fatal: t('err.missingFiles', { list: missing.join(', ') }) });
     CC.settings.load()
       .then(() => { setExportRadio(CC.settings.canPick ? CC.settings.outMode : 'zip'); renderControls(); })
       .catch((e) => { console.error(e); renderControls(); });

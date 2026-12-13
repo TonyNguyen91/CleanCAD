@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.6.1] — 2026-12-13
+- Sửa lỗi "reading 'exe'" khi js/settings.js không tải được: gắn ?v=phiên bản cho css/js để tránh trộn cache, báo rõ file thiếu
+
 ## [0.6.0] — 2026-12-12
 - Nút Thư mục đầu ra + hộp Cài đặt (thư mục mặc định, kiểu xuất mặc định)
 - Exe: ZIP lưu thẳng vào thư mục đầu ra, nút Mở thư mục sau khi xuất
